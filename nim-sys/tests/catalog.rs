@@ -1,12 +1,19 @@
 #[path = "../catalog.rs"]
 mod catalog;
 
-use catalog::select_url;
 use serde_json::{json, Value};
 
 const VERSION: &str = "10.11.15";
 const LINUX: &str = "x86_64-unknown-linux-gnu";
 const MAC: &str = "aarch64-apple-darwin";
+
+fn select_url(
+    payload: &[u8],
+    version: &str,
+    key: &str,
+) -> Result<String, Box<dyn std::error::Error>> {
+    catalog::select_archive(payload, version, key).map(|archive| archive.url)
+}
 
 fn package(job: &str) -> Value {
     json!({
@@ -95,7 +102,12 @@ fn rejects_missing_and_non_https_urls() {
         json!("https://invalid host/sdk"),
     ] {
         let row = json!({"filename": package("linux-x64")["filename"], "cdnlink": url});
-        assert!(select_url(&response(&[row]), VERSION, LINUX).is_err());
+        assert!(select_url(
+            &response(&[row, release("linux-x64", "6000")]),
+            VERSION,
+            LINUX
+        )
+        .is_err());
     }
 }
 
@@ -143,6 +155,29 @@ fn prereleases_select_the_highest_numeric_iid_even_when_the_exact_build_exists()
 }
 
 #[test]
+fn stable_version_uses_the_latest_matching_prerelease_when_no_tag_matches() {
+    let latest = release("linux-x64", "10000");
+    let payload = response(&[
+        package("linux-arm64"),
+        release("linux-x64", "9999"),
+        latest.clone(),
+    ]);
+    let archive = catalog::select_archive(&payload, VERSION, LINUX).unwrap();
+    assert!(archive.prerelease);
+    assert_eq!(archive.url, latest["cdnlink"]);
+    assert!(select_url(&payload, "10.11.16", LINUX).is_err());
+}
+
+#[test]
+fn compatible_tag_wins_over_a_newer_prerelease() {
+    let tag = package("darwin-universal");
+    let payload = response(&[release("darwin-arm64", "6000"), tag.clone()]);
+    for version in [VERSION, "10.11.15-rc.5302"] {
+        assert_eq!(select_url(&payload, version, MAC).unwrap(), tag["cdnlink"]);
+    }
+}
+
+#[test]
 fn prereleases_can_use_a_newer_tag_of_the_same_version() {
     let tag = package("linux-x64");
     let payload = response(&[tag.clone(), release("linux-x64", "5301")]);
@@ -164,9 +199,11 @@ fn rejects_missing_or_ambiguous_prerelease_builds() {
     ] {
         assert!(select_url(&payload, version, LINUX).is_err());
     }
-    let release_only = response(std::slice::from_ref(&row));
-    assert!(select_url(&release_only, VERSION, LINUX).is_err());
     let duplicates = response(&[row.clone(), row]);
+    assert!(select_url(&duplicates, VERSION, LINUX)
+        .unwrap_err()
+        .to_string()
+        .contains("ambiguous"));
     assert!(select_url(&duplicates, "10.11.15-rc.5515", LINUX)
         .unwrap_err()
         .to_string()

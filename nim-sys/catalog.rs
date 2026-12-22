@@ -16,10 +16,8 @@ pub fn split_version(version: &str) -> (&str, Option<&str>) {
     }
 }
 
-fn archive_iid(filename: &str, tag: &str, release: Option<&str>) -> Option<u64> {
-    let suffix = filename
-        .strip_prefix(tag)
-        .or_else(|| filename.strip_prefix(release?))?;
+fn archive_iid(filename: &str, prefix: &str) -> Option<u64> {
+    let suffix = filename.strip_prefix(prefix)?;
     let (iid, id) = suffix.strip_suffix(".tar.gz")?.split_once("-build-")?;
     if !is_number(iid) || !is_number(id) {
         return None;
@@ -44,7 +42,12 @@ fn download_url(row: &Value) -> Result<String, Box<dyn Error>> {
     Ok(url.to_owned())
 }
 
-pub fn select_url(payload: &[u8], version: &str, key: &str) -> Result<String, Box<dyn Error>> {
+pub struct Archive {
+    pub url: String,
+    pub prerelease: bool,
+}
+
+pub fn select_archive(payload: &[u8], version: &str, key: &str) -> Result<Archive, Box<dyn Error>> {
     let jobs: &[&str] = match key {
         "x86_64-apple-darwin" => &["darwin-x64", "darwin-universal"],
         "aarch64-apple-darwin" => &["darwin-arm64", "darwin-universal"],
@@ -66,25 +69,31 @@ pub fn select_url(payload: &[u8], version: &str, key: &str) -> Result<String, Bo
     let slug = base
         .to_ascii_lowercase()
         .replace(|c: char| !c.is_ascii_alphanumeric(), "-");
-    let mut candidates = Vec::new();
-    for &job in jobs {
-        let tag = format!("nim-{job}-{slug}-");
-        let release = minimum.map(|_| format!("nim-{job}-release-{slug}-"));
-        candidates.extend(rows.iter().filter_map(|row| {
-            let iid = archive_iid(row["filename"].as_str()?, &tag, release.as_deref())?;
-            (iid >= minimum.unwrap_or(0)).then_some((iid, job, row))
-        }));
+    // Check all compatible tagged packages before considering release branch builds.
+    for (marker, prerelease) in [("", false), ("release-", true)] {
+        let mut candidates = Vec::new();
+        for &job in jobs {
+            let prefix = format!("nim-{job}-{marker}{slug}-");
+            candidates.extend(rows.iter().filter_map(|row| {
+                let iid = archive_iid(row["filename"].as_str()?, &prefix)?;
+                (iid >= minimum.unwrap_or(0)).then_some((iid, job, row))
+            }));
+        }
+        // Preserve architecture order for ties between macOS and Universal.
+        if prerelease {
+            let newest = candidates.iter().map(|&(iid, ..)| iid).max();
+            candidates.retain(|&(iid, ..)| Some(iid) == newest);
+        }
+        let Some(&(_, job, row)) = candidates.first() else {
+            continue;
+        };
+        if candidates.get(1).is_some_and(|&(_, other, _)| other == job) {
+            return Err(format!("ambiguous SDK archives for {version} ({job})").into());
+        }
+        return Ok(Archive {
+            url: download_url(row)?,
+            prerelease,
+        });
     }
-    // Keep job order so a matching macOS architecture wins ties with Universal.
-    if minimum.is_some() {
-        let newest = candidates.iter().map(|&(iid, ..)| iid).max();
-        candidates.retain(|&(iid, ..)| Some(iid) == newest);
-    }
-    let Some(&(_, job, row)) = candidates.first() else {
-        return Err(format!("no SDK archive for {version} ({key})").into());
-    };
-    if candidates.get(1).is_some_and(|&(_, other, _)| other == job) {
-        return Err(format!("ambiguous SDK archives for {version} ({job})").into());
-    }
-    download_url(row)
+    Err(format!("no SDK archive for {version} ({key})").into())
 }

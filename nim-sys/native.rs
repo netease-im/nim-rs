@@ -56,7 +56,7 @@ fn checksum(path: &Path) -> Result<String> {
     Ok(format!("{:x}", hash.finalize()))
 }
 
-fn official_url(version: &str, key: &str) -> Result<String> {
+fn official_archive(version: &str, key: &str) -> Result<crate::catalog::Archive> {
     if version.is_empty()
         || !version
             .bytes()
@@ -71,7 +71,7 @@ fn official_url(version: &str, key: &str) -> Result<String> {
         base.replace('+', "%2B")
     );
     let catalog = crate::download::fetch(&query, false, 4 * 1024 * 1024, || Ok(Vec::new()))?;
-    crate::catalog::select_url(&catalog, version, key)
+    crate::catalog::select_archive(&catalog, version, key)
 }
 
 fn unpack(archive: &Path, sdk: &Path, key: &str) -> Result<()> {
@@ -137,20 +137,36 @@ pub fn install(out: &Path, sdk: &Path, key: &str) -> Result<()> {
     let cache = out.join("native.source");
     let source = format!("{key} {}", direct.as_deref().unwrap_or(&version));
     let id = format!("{:x}", Sha256::digest(source.as_bytes()));
-    let cached = archive.is_file() && fs::read_to_string(&cache).ok().as_ref() == Some(&id);
-    if cached && verify(&archive, digest.as_deref()).is_ok() {
+    let offline = matches!(env::var("NIM_SDK_OFFLINE").as_deref(), Ok("1" | "true"))
+        || env::var("CARGO_NET_OFFLINE").as_deref() == Ok("true");
+    let cached = fs::read_to_string(&cache).unwrap_or_default();
+    let matches_request = cached.split(':').next() == Some(id.as_str());
+    let valid = matches_request && archive.is_file() && verify(&archive, digest.as_deref()).is_ok();
+    // Legacy cache entries for beta/rc requests do not identify the selected package.
+    let prerelease_request =
+        direct.is_none() && crate::catalog::split_version(&version).1.is_some();
+    if valid && (offline || (cached == id && !prerelease_request)) {
         return unpack(&archive, sdk, key);
     }
-    if matches!(env::var("NIM_SDK_OFFLINE").as_deref(), Ok("1" | "true"))
-        || env::var("CARGO_NET_OFFLINE").as_deref() == Ok("true")
-    {
+    if offline {
         return Err(
             "native download disabled; set NIM_SDK_DIR or supply a local SDK archive".into(),
         );
     }
+    let mut cache_id = id;
     let url = match direct {
         Some(url) => url,
-        None => official_url(&version, key)?,
+        None => {
+            let selected = official_archive(&version, key)?;
+            // Recheck prereleases online so a newly published tag can replace them.
+            if selected.prerelease || prerelease_request {
+                cache_id = format!("{cache_id}:{:x}", Sha256::digest(selected.url.as_bytes()));
+                if valid && cached == cache_id {
+                    return unpack(&archive, sdk, key);
+                }
+            }
+            selected.url
+        }
     };
     let temp = out.join("native.part");
     crate::download::fetch(&url, digest.is_some(), 512 * 1024 * 1024, || {
@@ -159,6 +175,6 @@ pub fn install(out: &Path, sdk: &Path, key: &str) -> Result<()> {
     verify(&temp, digest.as_deref())?;
     unpack(&temp, sdk, key)?;
     fs::rename(temp, archive)?;
-    fs::write(cache, id)?;
+    fs::write(cache, cache_id)?;
     Ok(())
 }
