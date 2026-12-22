@@ -1,0 +1,24 @@
+[package]
+name = "nim"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+description = "NetEase Yunxin IM SDK for Rust with async messaging, chatrooms and event streams"
+documentation = "https://docs.rs/nim"
+readme = "README.md"
+keywords = ["yunxin", "im", "messaging", "chatroom", "async"]
+categories = ["api-bindings", "asynchronous"]
+include = ["src/**/*.rs", "examples/**/*.rs", "tests/**/*.rs", "Cargo.toml", "README.md", "LICENSE"]
+
+[dependencies]
+nim_sys.workspace = true
+async-channel = "2"
+futures-channel = "0.3"
+futures-core = "0.3"
+futures-util = "0.3"
+uuid = { version = "1", features = ["v4"] }
+
+[dev-dependencies]
+futures-executor = "0.3"

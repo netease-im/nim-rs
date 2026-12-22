@@ -1,0 +1,23 @@
+name: Rust CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Build and unit tests
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Build
+        run: cargo build --locked --workspace
+      - name: Unit tests
+        run: cargo test --locked --workspace --lib -- --include-ignored --test-threads=1

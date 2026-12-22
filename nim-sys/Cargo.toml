@@ -1,0 +1,25 @@
+[package]
+name = "nim_sys"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+homepage.workspace = true
+repository.workspace = true
+description = "Raw Rust FFI bindings to the NetEase Yunxin IM SDK C bridge"
+documentation = "https://docs.rs/nim_sys"
+readme = "README.md"
+keywords = ["yunxin", "im", "messaging", "chatroom", "ffi"]
+categories = ["external-ffi-bindings"]
+links = "nim_bridge"
+include = ["src/**/*.rs", "build.rs", "download.rs", "native.rs", "catalog.rs", "Cargo.toml", "README.md", "LICENSE"]
+
+[build-dependencies]
+flate2 = "1"
+serde_json = "1"
+sha2 = "0.10"
+tar = { version = "0.4.46", default-features = false }
+ureq = { version = "3.6", default-features = false, features = ["native-tls-no-default"] }
+
+[dev-dependencies]
+serde_json = "1"
+ureq = { version = "3.6", default-features = false, features = ["native-tls-no-default"] }
