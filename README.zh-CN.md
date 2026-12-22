@@ -46,4 +46,4 @@ cargo run --locked -p nim --example events
 cargo run --locked -p nim --example login
 ```
 
-[应用接入](nim/README.md) · [原生 SDK 配置](nim-sys/README.md) · [MIT 许可](LICENSE)
+[应用接入](nim/README.zh-CN.md) · [底层绑定](nim-sys/README.zh-CN.md) · [MIT 许可](LICENSE)

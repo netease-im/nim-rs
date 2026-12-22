@@ -46,4 +46,4 @@ To try the [login example](nim/examples/login.rs), set `NIM_APP_KEY`, `NIM_ACCOU
 cargo run --locked -p nim --example login
 ```
 
-[Integration guide (中文)](nim/README.md) · [Native SDK options (中文)](nim-sys/README.md) · [MIT license](LICENSE)
+[Integration guide](nim/README.md) · [Low-level bindings](nim-sys/README.md) · [MIT license](LICENSE)
