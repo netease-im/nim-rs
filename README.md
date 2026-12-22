@@ -6,10 +6,10 @@ Use `nim` to add instant messaging and chatrooms to Rust apps. It supports async
 
 ## Quick start
 
-Add this repository as a dependency in your app, then save the example as `src/main.rs`.
+Add `nim` to your app, then save the example as `src/main.rs`.
 
 ```sh
-cargo add nim --git https://github.com/netease-im/nim-rs.git
+cargo add nim
 ```
 
 Replace `YOUR_APP_KEY` with your Yunxin app’s App Key. Run `cargo run` to check the login status without signing in or setting environment variables.

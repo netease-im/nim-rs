@@ -6,10 +6,10 @@
 
 ## 快速开始
 
-在应用目录中添加源码依赖，然后将示例保存为 `src/main.rs`。
+在应用目录中添加 `nim` 依赖，然后将示例保存为 `src/main.rs`。
 
 ```sh
-cargo add nim --git https://github.com/netease-im/nim-rs.git
+cargo add nim
 ```
 
 请将“您的 App Key”替换为云信控制台中对应应用的 App Key。运行 `cargo run` 查看登录状态，无需登录或设置环境变量。
