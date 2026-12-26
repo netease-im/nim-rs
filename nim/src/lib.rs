@@ -191,6 +191,7 @@ mod team_callbacks;
 mod team_convert;
 mod team_define;
 mod team_dispatch;
+mod team_join;
 mod team_query;
 mod team_service;
 mod topic_callbacks;

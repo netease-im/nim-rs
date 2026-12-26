@@ -69,6 +69,8 @@ fn check_offline_requests() -> Result<()> {
 
     check_filter_lifetime(&messages)?;
 
+    check_team_join_requests()?;
+
     let ai = Client::ai_service()?;
     let params = ProxyAIModelCallParams::default();
     // The SDK rejects these empty inputs before any database or network access.
@@ -78,6 +80,31 @@ fn check_offline_requests() -> Result<()> {
         block_on(messages.get_message_list_by_ids(&[])).unwrap_err(),
         block_on(ai.proxy_ai_model_call(&params)).unwrap_err(),
         block_on(ai.proxy_ai_model_stream_call(&params)).unwrap_err(),
+    ] {
+        assert_eq!(error.code, ErrorCode::InvalidParameter as u32);
+    }
+    Ok(())
+}
+
+fn check_team_join_requests() -> Result<()> {
+    // Both API generations reject an empty team ID before accessing the network.
+    let teams = Client::team_service()?;
+    let info = TeamJoinActionInfo::default();
+    let params = TeamJoinActionParams {
+        postscript: Some("申请入群".into()),
+        server_extension: Some("source=qr".into()),
+    };
+    for error in [
+        block_on(teams.apply_join_team("", TeamType::Normal, "")).unwrap_err(),
+        block_on(teams.accept_invitation(&info)).unwrap_err(),
+        block_on(teams.reject_invitation(&info, "")).unwrap_err(),
+        block_on(teams.accept_join_application(&info)).unwrap_err(),
+        block_on(teams.reject_join_application(&info, "")).unwrap_err(),
+        block_on(teams.apply_join_team_ex("", TeamType::Normal, &params)).unwrap_err(),
+        block_on(teams.accept_invitation_ex(&info, &params)).unwrap_err(),
+        block_on(teams.reject_invitation_ex(&info, &params)).unwrap_err(),
+        block_on(teams.accept_join_application_ex(&info, &params)).unwrap_err(),
+        block_on(teams.reject_join_application_ex(&info, &params)).unwrap_err(),
     ] {
         assert_eq!(error.code, ErrorCode::InvalidParameter as u32);
     }

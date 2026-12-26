@@ -85,9 +85,23 @@ extern "C" {
         failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
         user_data: *mut c_void,
     );
+    pub fn nim_team_service_accept_invitation_ex(
+        invitation_info: *const TeamJoinActionInfo,
+        params: *const TeamJoinActionParams,
+        success: Option<unsafe extern "C" fn(*const crate::Team, *mut c_void)>,
+        failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
+        user_data: *mut c_void,
+    );
     pub fn nim_team_service_reject_invitation(
         invitation_info: *const TeamJoinActionInfo,
         postscript: StringView,
+        success: Option<unsafe extern "C" fn(*mut c_void)>,
+        failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
+        user_data: *mut c_void,
+    );
+    pub fn nim_team_service_reject_invitation_ex(
+        invitation_info: *const TeamJoinActionInfo,
+        params: *const TeamJoinActionParams,
         success: Option<unsafe extern "C" fn(*mut c_void)>,
         failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
         user_data: *mut c_void,
@@ -108,8 +122,23 @@ extern "C" {
         failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
         user_data: *mut c_void,
     );
+    pub fn nim_team_service_apply_join_team_ex(
+        team_id: StringView,
+        team_type: i32,
+        params: *const TeamJoinActionParams,
+        success: Option<unsafe extern "C" fn(*const crate::Team, *mut c_void)>,
+        failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
+        user_data: *mut c_void,
+    );
     pub fn nim_team_service_accept_join_application(
         application_info: *const TeamJoinActionInfo,
+        success: Option<unsafe extern "C" fn(*mut c_void)>,
+        failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
+        user_data: *mut c_void,
+    );
+    pub fn nim_team_service_accept_join_application_ex(
+        application_info: *const TeamJoinActionInfo,
+        params: *const TeamJoinActionParams,
         success: Option<unsafe extern "C" fn(*mut c_void)>,
         failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
         user_data: *mut c_void,
@@ -117,6 +146,13 @@ extern "C" {
     pub fn nim_team_service_reject_join_application(
         application_info: *const TeamJoinActionInfo,
         postscript: StringView,
+        success: Option<unsafe extern "C" fn(*mut c_void)>,
+        failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
+        user_data: *mut c_void,
+    );
+    pub fn nim_team_service_reject_join_application_ex(
+        application_info: *const TeamJoinActionInfo,
+        params: *const TeamJoinActionParams,
         success: Option<unsafe extern "C" fn(*mut c_void)>,
         failure: Option<unsafe extern "C" fn(*const crate::Error, *mut c_void)>,
         user_data: *mut c_void,

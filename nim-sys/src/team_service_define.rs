@@ -89,6 +89,12 @@ pub struct TeamInviteParams {
     pub postscript: StringView,
     pub server_extension: StringView,
 }
+/// Both UTF-8 views are borrowed until the native call returns.
+#[repr(C)]
+pub struct TeamJoinActionParams {
+    pub postscript: StringView,
+    pub server_extension: StringView,
+}
 #[repr(C)]
 pub struct TeamJoinActionInfo {
     pub action_type: i32,
@@ -269,4 +275,19 @@ pub struct TeamListener {
         Option<unsafe extern "C" fn(crate::TeamJoinActionInfo, *mut std::ffi::c_void)>,
     pub release: Option<unsafe extern "C" fn(*mut std::ffi::c_void)>,
     pub user_data: *mut std::ffi::c_void,
+}
+
+#[test]
+fn join_action_params_match_two_consecutive_string_views() {
+    use std::mem::{align_of, offset_of, size_of};
+    assert_eq!(align_of::<TeamJoinActionParams>(), align_of::<StringView>());
+    assert_eq!(
+        size_of::<TeamJoinActionParams>(),
+        2 * size_of::<StringView>()
+    );
+    assert_eq!(offset_of!(TeamJoinActionParams, postscript), 0);
+    assert_eq!(
+        offset_of!(TeamJoinActionParams, server_extension),
+        size_of::<StringView>()
+    );
 }

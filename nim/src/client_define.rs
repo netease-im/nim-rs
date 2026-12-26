@@ -163,7 +163,8 @@ pub enum AsymmetricEncryptionAlgorithm {
     Sm2 = 2,
 }
 
-/// IM 长连接通信使用的对称加密算法。
+/// IM 和聊天室 TCP 长连接使用的对称加密算法。
+/// SM4 系列仅适用于 [`HandshakeType::Default`]。
 ///
 /// # 示例
 ///
@@ -183,8 +184,12 @@ pub enum SymmetricEncryptionAlgorithm {
     Rc4 = 1,
     /// AES-128。
     Aes128 = 2,
-    /// SM4。
+    /// SM4-ECB。
     Sm4 = 4,
+    /// SM4-CBC，使用 PKCS#7 填充。SDK 10.11.25 起支持。
+    Sm4Cbc = 128,
+    /// SM4-GCM，无填充。SDK 10.11.25 起支持。
+    Sm4Gcm = 256,
 }
 
 /// 本地数据库的 SQLCipher 兼容版本，仅在 macOS 和 Linux 生效。

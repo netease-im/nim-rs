@@ -114,6 +114,14 @@ impl TeamInviteParams {
         }
     }
 }
+impl TeamJoinActionParams {
+    pub(crate) fn to_raw(&self) -> sys::TeamJoinActionParams {
+        sys::TeamJoinActionParams {
+            postscript: optional_view(self.postscript.as_deref()),
+            server_extension: optional_view(self.server_extension.as_deref()),
+        }
+    }
+}
 impl TeamJoinActionInfo {
     pub(crate) fn to_raw(&self, inputs: &Inputs) -> sys::TeamJoinActionInfo {
         sys::TeamJoinActionInfo {

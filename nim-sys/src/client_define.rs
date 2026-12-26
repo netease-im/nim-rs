@@ -35,6 +35,8 @@ pub struct LinkOption {
     pub protocol_timeout: u64,
     pub hand_shake_type: i32,
     pub asymmetric_encryption_algorithm: i32,
+    /// TCP 加密算法。RC4 = 1，AES-128 = 2，SM4-ECB = 4，SM4-CBC = 128，SM4-GCM = 256。
+    /// SM4 系列要求 `hand_shake_type` 为 0。
     pub symmetric_encryption_algorithm: i32,
     pub link_arrangement_rules: LinkArrangementRuleList,
     pub tls_option: TransportLayerSecurityOption,

@@ -199,3 +199,26 @@ fn media_headers_are_copied_by_key_including_empty_values() {
     assert_eq!(result.auth_headers["X-Zone"], "west");
     assert_eq!(result.auth_headers["X-Label"], "");
 }
+
+#[test]
+fn join_action_params_borrow_optional_utf8_fields_independently() {
+    for (postscript, extension) in [
+        (None, None),
+        (Some(""), None),
+        (None, Some("")),
+        (Some("申请入群"), Some("source=扫码")),
+    ] {
+        let params = TeamJoinActionParams {
+            postscript: postscript.map(str::to_owned),
+            server_extension: extension.map(str::to_owned),
+        };
+        let raw = params.to_raw();
+        for (view, expected) in [
+            (raw.postscript, params.postscript.as_deref()),
+            (raw.server_extension, params.server_extension.as_deref()),
+        ] {
+            assert_eq!(view.data, expected.map_or(std::ptr::null(), str::as_ptr));
+            assert_eq!(view.len, expected.map_or(0, str::len));
+        }
+    }
+}

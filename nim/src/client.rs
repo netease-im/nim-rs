@@ -510,6 +510,20 @@ mod tests {
     }
 
     #[test]
+    fn tcp_sm4_modes_match_native_values() {
+        use SymmetricEncryptionAlgorithm::{Sm4, Sm4Cbc, Sm4Gcm};
+        for (algorithm, expected) in [(Sm4, 4), (Sm4Cbc, 128), (Sm4Gcm, 256)] {
+            let link = LinkOption {
+                symmetric_encryption_algorithm: algorithm,
+                ..Default::default()
+            };
+            let raw = link.raw(&[]);
+            assert_eq!(raw.hand_shake_type, 0);
+            assert_eq!(raw.symmetric_encryption_algorithm, expected);
+        }
+    }
+
+    #[test]
     fn optional_strings_preserve_missing_empty_and_utf8() {
         for value in [
             None,

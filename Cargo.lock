@@ -395,7 +395,7 @@ dependencies = [
 
 [[package]]
 name = "nim"
-version = "10.11.20"
+version = "10.11.25"
 dependencies = [
  "async-channel",
  "futures-channel",
@@ -408,7 +408,7 @@ dependencies = [
 
 [[package]]
 name = "nim_sys"
-version = "10.11.20"
+version = "10.11.25"
 dependencies = [
  "flate2",
  "serde_json",

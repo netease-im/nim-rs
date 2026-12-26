@@ -215,7 +215,27 @@ pub struct TeamInviteParams {
     pub invitee_account_ids: Vec<String>,
     /// 邀请入群的附言
     pub postscript: Option<String>,
-    /// 邀请入群的扩展字段, 512 个字符, 目前仅支持高级群, 超大群暂不支持
+    /// 本次邀请的业务扩展。普通群和超大群均支持，服务端限制为 512 个字符，无须使用 JSON。
+    pub server_extension: Option<String>,
+}
+/// 本次申请入群、审批申请或响应邀请时提交的内容。SDK 10.11.25 起支持。
+///
+/// `None` 和空字符串均表示未填写。不会自动沿用原申请或邀请中的值。
+///
+/// ```
+/// use nim::TeamJoinActionParams;
+///
+/// let params = TeamJoinActionParams {
+///     server_extension: Some("source=qr".into()),
+///     ..Default::default()
+/// };
+/// assert!(params.postscript.is_none());
+/// ```
+#[derive(Clone, Debug, Default)]
+pub struct TeamJoinActionParams {
+    /// 本次操作的附言。
+    pub postscript: Option<String>,
+    /// 原样透传的业务扩展，无须使用 JSON。普通群和超大群均支持，服务端限制为 512 个字符。
     pub server_extension: Option<String>,
 }
 native_enum! {
@@ -292,7 +312,7 @@ pub struct TeamJoinActionInfo {
     pub timestamp: u64,
     /// 操作状态，默认 Init。
     pub action_status: TeamJoinActionStatus,
-    /// 邀请入群的扩展字段
+    /// 服务端随本条入群操作记录下发的业务扩展。
     pub server_extension: Option<String>,
     /// 是否已读 SDK 10.9.20，默认 false。
     pub read: bool,
