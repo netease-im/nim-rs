@@ -1,0 +1,34 @@
+name: Publish to crates.io
+
+on:
+  workflow_dispatch:
+    inputs:
+      resume:
+        description: Publish only nim if nim_sys was already published for this version
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-crates-io
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.ref == 'refs/heads/main'
+    runs-on: macos-15
+    environment: crates-io
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Unit tests
+        run: cargo test --locked --workspace --lib -- --include-ignored --test-threads=1
+      - name: Publish crates
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          : "${CARGO_REGISTRY_TOKEN:?Missing CARGO_REGISTRY_TOKEN in the crates-io environment}"
+          cargo publish --locked --registry crates-io ${{ inputs.resume && '-p nim' || '--workspace' }}
