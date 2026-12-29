@@ -1,6 +1,6 @@
 use crate::*;
 use std::ffi::c_void;
-extern "C" {
+bridge_api! {
     pub fn nim_storage_service_add_custom_storage_scene(
         instance_id: *const u32,
         scene_name: StringView,

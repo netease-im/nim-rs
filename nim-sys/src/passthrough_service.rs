@@ -1,7 +1,7 @@
 use crate::ProxyRequest;
 use std::ffi::c_void;
 
-extern "C" {
+bridge_api! {
     pub fn nim_passthrough_service_add_passthrough_listener(
         listener: *const crate::PassthroughListener,
         handle: *mut *mut crate::PassthroughListenerHandle,

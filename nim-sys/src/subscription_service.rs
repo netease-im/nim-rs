@@ -3,7 +3,7 @@ use crate::{
 };
 use std::ffi::c_void;
 
-extern "C" {
+bridge_api! {
     pub fn nim_subscription_service_add_subscribe_listener(
         listener: *const crate::SubscribeListener,
         handle: *mut *mut crate::SubscribeListenerHandle,

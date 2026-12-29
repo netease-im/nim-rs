@@ -1,6 +1,6 @@
 use crate::*;
 
-extern "C" {
+bridge_api! {
     pub fn nim_message_creator_release_message(message: *mut Message);
     pub fn nim_chatroom_message_creator_release_message(message: *mut ChatroomMessage);
 

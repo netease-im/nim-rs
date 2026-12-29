@@ -1,6 +1,6 @@
 use crate::*;
 use std::ffi::c_void;
-extern "C" {
+bridge_api! {
     pub fn nim_team_service_add_team_listener(
         listener: *const crate::TeamListener,
         handle: *mut *mut crate::TeamListenerHandle,

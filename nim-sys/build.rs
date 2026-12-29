@@ -5,6 +5,7 @@ mod native;
 use std::{env, path::PathBuf};
 
 fn main() {
+    println!("cargo:rustc-check-cfg=cfg(nim_embedded_sdk)");
     for name in [
         "DOCS_RS",
         "NIM_SDK_DIR",
@@ -55,6 +56,12 @@ fn link() -> native::Result<()> {
         native::stage_local(&dir, &sdk, &key)?;
     } else {
         native::install(&out, &sdk, &key)?;
+    }
+    if target.ends_with("-apple-darwin") {
+        native::bundle_macos(&sdk, &out.join("nim-sdk.tar.gz"), &key)?;
+        println!("cargo:rustc-cfg=nim_embedded_sdk");
+        println!("cargo:runtime_dir={}", sdk.join("lib").display());
+        return Ok(());
     }
     if windows {
         println!(

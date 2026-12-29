@@ -1,5 +1,5 @@
 use std::ffi::c_void;
-extern "C" {
+bridge_api! {
     pub fn nim_statistics_service_add_statistics_listener(
         listener: *const crate::StatisticsListener,
         handle: *mut *mut crate::StatisticsListenerHandle,

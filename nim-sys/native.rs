@@ -50,6 +50,16 @@ pub fn stage_local(dir: &Path, sdk: &Path, key: &str) -> Result<()> {
     Ok(())
 }
 
+pub fn bundle_macos(sdk: &Path, bundle: &Path, key: &str) -> Result<()> {
+    let gzip = flate2::write::GzEncoder::new(File::create(bundle)?, flate2::Compression::fast());
+    let mut tar = tar::Builder::new(gzip);
+    for file in files(key) {
+        tar.append_path_with_name(sdk.join(&file), &file)?;
+    }
+    tar.into_inner()?.finish()?;
+    Ok(())
+}
+
 fn checksum(path: &Path) -> Result<String> {
     let mut hash = Sha256::new();
     io::copy(&mut File::open(path)?, &mut hash)?;

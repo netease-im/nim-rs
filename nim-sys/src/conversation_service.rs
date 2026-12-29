@@ -1,6 +1,6 @@
 use crate::*;
 use std::ffi::c_void;
-extern "C" {
+bridge_api! {
     pub fn nim_conversation_service_add_conversation_listener(
         listener: *const crate::ConversationListener,
         handle: *mut *mut crate::ConversationListenerHandle,

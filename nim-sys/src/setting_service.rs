@@ -1,6 +1,6 @@
 use crate::*;
 use std::ffi::c_void;
-extern "C" {
+bridge_api! {
     pub fn nim_setting_service_add_setting_listener(
         listener: *const crate::SettingListener,
         handle: *mut *mut crate::SettingListenerHandle,

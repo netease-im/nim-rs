@@ -1,6 +1,6 @@
 use crate::*;
 use std::ffi::c_void;
-extern "C" {
+bridge_api! {
     pub fn nim_chatroom_queue_service_add_queue_listener(
         instance_id: u32,
         listener: *const crate::ChatroomQueueListener,

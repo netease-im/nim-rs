@@ -1,7 +1,7 @@
 use crate::{LoginOption, StringView};
 use std::ffi::c_void;
 
-extern "C" {
+bridge_api! {
     pub fn nim_auth_service_add_login_listener(
         listener: *const crate::LoginListener,
         handle: *mut *mut crate::LoginListenerHandle,

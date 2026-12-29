@@ -1,7 +1,7 @@
 use crate::*;
 use std::ffi::c_void;
 
-extern "C" {
+bridge_api! {
     pub fn nim_message_service_register_custom_attachment_parser(
         parser: Option<
             unsafe extern "C" fn(StringView, i32, *mut MessageParserResult, *mut c_void),

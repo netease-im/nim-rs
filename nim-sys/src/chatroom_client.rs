@@ -1,7 +1,8 @@
 use crate::InitOption;
 use std::ffi::c_void;
 
-extern "C" {
+bridge_api! {
+    #[preload("libnim_chatroom.dylib")]
     pub fn nim_chatroom_client_init(option: *const InitOption) -> crate::Error;
     pub fn nim_chatroom_client_uninit() -> crate::Error;
     pub fn nim_chatroom_client_new_instance(result: *mut u32) -> crate::Error;

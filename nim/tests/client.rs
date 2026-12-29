@@ -2,6 +2,36 @@ use futures_executor::block_on;
 use nim::*;
 use std::{env, fs, process};
 
+#[cfg(target_os = "macos")]
+#[test]
+fn client_runs_outside_cargo() {
+    let dir = env::temp_dir().join(format!("nim-rs-detached-test-{}", process::id()));
+    fs::create_dir(&dir).unwrap();
+    let executable = dir.join("client");
+    fs::copy(env::current_exe().unwrap(), &executable).unwrap();
+    let output = process::Command::new(&executable)
+        .args([
+            "--include-ignored",
+            "--exact",
+            "offline_login_and_client_lifecycle",
+        ])
+        .env_clear()
+        .env("TMPDIR", &dir)
+        .current_dir(&dir)
+        .output()
+        .unwrap();
+    let remaining = fs::read_dir(&dir).unwrap().count();
+    fs::remove_dir_all(dir).unwrap();
+    assert!(
+        output.status.success(),
+        "{}\n{}\n{}",
+        output.status,
+        String::from_utf8_lossy(&output.stdout),
+        String::from_utf8_lossy(&output.stderr)
+    );
+    assert_eq!(remaining, 1, "the temporary SDK should be removed on exit");
+}
+
 #[test]
 #[ignore = "requires the native NIM SDK on the library search path"]
 fn offline_login_and_client_lifecycle() {

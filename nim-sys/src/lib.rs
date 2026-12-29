@@ -4,6 +4,11 @@
 //! 回调返回前复制。监听句柄和用户上下文按相应接口的注销与释放约定管理。
 //! 同步错误描述和详情应在同线程下一次同步失败前复制。
 
+#[macro_use]
+mod bridge;
+#[cfg(nim_embedded_sdk)]
+mod runtime;
+
 mod ai_service;
 mod ai_service_define;
 mod auth_service;
